@@ -4,10 +4,10 @@
 
   /*
    * FORM DESTINATION
-   * submit.php (next to index.html) validates the enquiry and appends it to
-   * data/enquiries.csv. Change this only if the handler lives somewhere else.
+   * api/submit.js (a Vercel function) emails the enquiry to the admissions Gmail
+   * inbox; google-apps-script/Code.gs copies those emails into the Google Sheet.
    */
-  var FORM_ENDPOINT = 'submit.php';
+  var FORM_ENDPOINT = '/api/submit';
 
   var DESKTOP_NAV = window.matchMedia('(min-width: 1366px)');
 
@@ -261,10 +261,6 @@
         return res.text().then(function (t) {
           var data = {};
           try { data = t ? JSON.parse(t) : {}; } catch (e) { data = {}; }
-          if ((res.status === 404 || res.status === 405) && window.console) {
-            console.warn('[Allenhouse enquiry] ' + FORM_ENDPOINT + ' returned ' + res.status +
-              '. PHP is not running for this page. Open it through Apache, for example http://localhost/APSJ/, not Live Server or file://.');
-          }
           if (!res.ok || data.success !== true) throw new Error(data.message || ('Request failed (' + res.status + ')'));
           return data;
         });
@@ -272,6 +268,8 @@
       .then(function () {
         setSending(false);
         showThanks(v);
+        // Count the lead in Google Ads (defined in index.html). Only accepted enquiries reach this line.
+        if (typeof window.gtag_report_conversion === 'function') window.gtag_report_conversion();
       })
       .catch(function (e) {
         if (window.console) console.error('[Allenhouse enquiry] submit failed:', e);

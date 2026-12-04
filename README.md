@@ -4,48 +4,84 @@ Plain HTML, CSS and JavaScript. No build step, no framework. Same structure, sec
 and enquiry form as the Lucknow page (`S:\APSL`); top bar, navbar, footer, links and
 contact details are taken from https://allenhousejhansi.com/.
 
+Live at https://www.allenhousejhansiadmissions.com (Vercel). A push to `main` deploys it.
+
 ```
 index.html            the page
 css/styles.css        all styles (mobile-first, responsive)
 js/main.js            mobile menu, enquiry form, footer newsletter
-submit.php            saves each enquiry as a row in data/enquiries.csv
-data/enquiries.csv    the enquiry records (created on first submission)
-data/.htaccess        blocks public download of the CSV (Apache / LiteSpeed)
-web.config            blocks public download of the CSV (IIS)
-.htaccess             index.html as default page, no folder listings
+api/submit.js         Vercel function: emails each enquiry to the admissions Gmail
+google-apps-script/   Code.gs: copies the enquiry emails into the Google Sheet
 assets/img/           Jhansi logos and hero photo (from allenhousejhansi.com)
-dev-server.js         local testing only (Node); do not upload
+package.json          the email library (nodemailer) Vercel installs for api/submit.js
+.vercelignore         files kept off the Vercel deployment
+submit.php, data/     old PHP handler that saved to data/enquiries.csv (PHP hosting only)
+.htaccess, web.config Apache / IIS settings for PHP hosting; Vercel ignores them
+dev-server.js         local testing only (Node); never deployed
 ```
 
-## Hosting
+## How an enquiry flows
 
-1. Upload everything except `dev-server.js` to a host with PHP 7.2 or newer.
-   allenhousejhansi.com runs IIS with PHP: `web.config` protects `data/` there;
-   on Apache / LiteSpeed the `.htaccess` files do it.
-2. Make sure `data/` is writable by the web server.
-3. Download the records any time from the hosting file manager: `data/enquiries.csv`.
-   The CSV cannot be opened from the browser; that is intentional.
-4. Check after upload: `https://<site>/admissions/data/enquiries.csv` must return 403 or 404.
+1. The form posts to `/api/submit` (`api/submit.js` on Vercel).
+2. The function checks the details and emails them from the admissions Gmail
+   account to itself, subject `[APSJ Enquiry] Name - Class (Ref)`. Reply-To is the
+   parent's email, so replying writes to the parent.
+3. `google-apps-script/Code.gs` in the Google Sheet turns every new enquiry email
+   into a row in the **Enquiries** tab and labels the email `APSJ-saved`. It runs
+   when the owner clicks **APSJ Enquiries > Get new enquiries** (menu bar, next to
+   Help) and by itself once an hour. Deleted emails cannot be copied; archived
+   ones can.
 
-The page assumes it lives at `https://allenhousejhansi.com/admissions` (canonical
-and social-share tags). Change those `<head>` URLs if it goes elsewhere.
+## Setup
+
+**Gmail App Password** (admissions Gmail account): turn on 2-Step Verification at
+myaccount.google.com/security, then create an App Password at
+myaccount.google.com/apppasswords. Never put it in the code.
+
+**Vercel** > Project > Settings > Environment Variables (Production and Preview):
+
+```
+GMAIL_USER          the admissions Gmail address
+GMAIL_APP_PASSWORD  the 16-character App Password
+```
+
+Redeploy after changing them; a running deployment keeps the old values.
+
+**Google Sheet**, signed in as the admissions Gmail account: create a Sheet, open
+Extensions > Apps Script, replace `Code.gs` with `google-apps-script/Code.gs`, save,
+and reload the Sheet. Click **APSJ Enquiries > Get new enquiries**, allow access the
+first time, then click it again; that click also switches on the hourly check. The
+menu works in a browser, not the Sheets phone app, and only for the Sheet's owner.
+
+## Local testing
+
+```
+npm install
+node dev-server.js          # http://localhost:5502
+```
+
+Without `GMAIL_USER` and `GMAIL_APP_PASSWORD` set in the terminal the form shows
+its error message. With them set, it sends a real enquiry email.
+
+## Google Ads tracking
+
+`index.html` loads Google Tag Manager `GTM-ND95JSBT`, which contains the Google Ads
+tag `AW-18608439662`. The "Submit lead form" conversion is sent from `js/main.js`
+only after `/api/submit` confirms the enquiry email was sent, so failed or invalid
+submissions are not counted (`send_to` `AW-18608439662/moIECK_qisUdEO6CmalF`, set in
+`gtag_report_conversion()` in `index.html`). Check it on the live site with Google Tag Assistant (tagassistant.google.com).
+
+## Other notes
+
+The canonical and social-share tags point to `https://allenhousejhansi.com/admissions`.
+Change those `<head>` URLs if that is not where the page should be indexed.
 
 The footer newsletter posts to `https://allenhousejhansi.com/proxy/newsletter-proxy.php`,
 the same endpoint the main site uses. That endpoint does not allow other domains, so
 it only works when this page is served from allenhousejhansi.com.
 
-## Local testing
-
-The form needs PHP, so VS Code Live Server and opening the file directly will
-always show "Sorry, we couldn't send your enquiry". Use one of these instead:
-
-- **XAMPP:** link or copy this folder to `C:\xampp\htdocs\APSJ`, start Apache and open
-  http://localhost/APSJ/
-- **Node:** run `node dev-server.js` and open http://localhost:5502
-
-Submissions are written to `data/enquiries.csv`.
-
 ## Still to do before going live
 
 - allenhousejhansi.com has no Privacy Policy page, so the consent text links only to
-  Terms and Conditions. Add a privacy link once that page exists.
+  Terms and Conditions. Add a privacy link once that page exists. It should mention
+  Google Ads tracking and cookies.

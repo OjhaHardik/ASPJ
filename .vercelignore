@@ -1,0 +1,7 @@
+# Not part of the website: keep these off the Vercel deployment.
+submit.php
+dev-server.js
+data/
+google-apps-script/
+web.config
+JHANSI-SETUP.md
