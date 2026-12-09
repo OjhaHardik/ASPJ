@@ -263,13 +263,8 @@ button, input, select { font: inherit; }
 .hero-actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
 .hero-actions .btn { flex: 1 1 200px; }
 
-.hero-media { position: relative; min-width: 0; aspect-ratio: 4 / 3.4; max-height: 480px; }
-.hero-photo {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: 50% 25%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
-          mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
-}
+/* The enquiry form sits in the hero, on a blue panel, so it is on the first screen. */
+.hero-form { min-width: 0; background: var(--blue); padding: 40px var(--gutter) 48px; }
 
 @media (min-width: 600px) {
   .hero-actions .btn { flex: 0 0 auto; }
@@ -282,10 +277,9 @@ button, input, select { font: inherit; }
     flex: 1 1 55%;
     padding: 64px 24px 72px max(24px, calc((100vw - 1320px) / 2 + 24px));
   }
-  .hero-media { flex: 1 1 45%; aspect-ratio: auto; max-height: none; }
-  .hero-photo {
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%);
-            mask-image: linear-gradient(to right, transparent 0%, #000 32%);
+  .hero-form {
+    flex: 1 1 45%; display: flex; align-items: center;
+    padding: 56px max(24px, calc((100vw - 1320px) / 2 + 24px)) 56px 40px;
   }
   .hero-kicker { font-size: clamp(30px, 3.4vw, 48px); }
   .hero-tagline { font-size: clamp(20px, 2.6vw, 38px); }
@@ -326,6 +320,21 @@ button, input, select { font: inherit; }
   display: flex; align-items: center; justify-content: center; flex: none;
 }
 .contact-icon svg { width: 20px; height: 20px; fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* One form column while the hero form shares the row with the headline on mid-size screens. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .hero-form .enquiry-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Photo in the enquiry section (it used to be in the hero). */
+.enquire-media { min-width: 0; }
+.enquire-photo {
+  display: block; width: 100%; height: auto;
+  aspect-ratio: 4 / 3.4; max-height: 520px;
+  object-fit: cover; object-position: 50% 25%;
+  border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 20, 50, .28);
+}
+@media (min-width: 600px) { .enquire-photo { border-radius: 20px; } }
 
 /* ---------- Form card ---------- */
 .form-card {
