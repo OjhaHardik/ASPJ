@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/allenhouse", "destination": "/", "permanent": true },
+    { "source": "/allenhouse/:path*", "destination": "/", "permanent": true }
+  ]
+}

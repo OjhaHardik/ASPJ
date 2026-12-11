@@ -9,7 +9,9 @@ Live at https://www.allenhousejhansiadmissions.com (Vercel). A push to `main` de
 ```
 index.html            the page
 css/styles.css        all styles (mobile-first, responsive)
-js/main.js            mobile menu, enquiry form, footer newsletter
+js/main.js            mobile menu and enquiry form
+privacy.html          privacy policy linked from the form and footer
+vercel.json           redirects old /allenhouse/... ad links to the home page
 api/submit.js         Vercel function: emails each enquiry to the admissions Gmail
 google-apps-script/   Code.gs: copies the enquiry emails into the Google Sheet
 assets/img/           Jhansi logos and hero photo (from allenhousejhansi.com)
@@ -71,17 +73,10 @@ only after `/api/submit` confirms the enquiry email was sent, so failed or inval
 submissions are not counted (`send_to` `AW-18608439662/moIECK_qisUdEO6CmalF`, set in
 `gtag_report_conversion()` in `index.html`). Check it on the live site with Google Tag Assistant (tagassistant.google.com).
 
-## Other notes
+## Privacy page and old links
 
-The canonical and social-share tags point to `https://allenhousejhansi.com/admissions`.
-Change those `<head>` URLs if that is not where the page should be indexed.
-
-The footer newsletter posts to `https://allenhousejhansi.com/proxy/newsletter-proxy.php`,
-the same endpoint the main site uses. That endpoint does not allow other domains, so
-it only works when this page is served from allenhousejhansi.com.
-
-## Still to do before going live
-
-- allenhousejhansi.com has no Privacy Policy page, so the consent text links only to
-  Terms and Conditions. Add a privacy link once that page exists. It should mention
-  Google Ads tracking and cookies.
+`privacy.html` is the privacy policy linked from the form and footer (Google Ads
+requires one on any page that collects phone numbers). `vercel.json` sends any
+`/allenhouse/...` link to the home page. The canonical and social-share tags point
+to this site. The old footer newsletter box was removed: it posted to
+allenhousejhansi.com, which refuses other domains, so it always failed here.

@@ -66,50 +66,6 @@
     });
   });
 
-  /* ---------- Footer newsletter (same endpoint as allenhousejhansi.com) ---------- */
-  // shortcut: the endpoint sends no CORS headers, so this only works when the page is served from allenhousejhansi.com.
-  var NEWSLETTER_ENDPOINT = 'https://allenhousejhansi.com/proxy/newsletter-proxy.php';
-  var newsForm = document.getElementById('news-form');
-  if (newsForm) {
-    var newsEmail = document.getElementById('news-email');
-    var newsMsg = document.getElementById('news-msg');
-    var newsBtn = newsForm.querySelector('.news-btn');
-    newsForm.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      if (newsBtn.disabled) return;
-      var email = newsEmail.value.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        newsMsg.textContent = 'Please enter a valid email address.';
-        newsEmail.focus();
-        return;
-      }
-      var name = email.split('@')[0].replace(/[._-]+/g, ' ').trim().replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-      newsBtn.disabled = true;
-      newsBtn.textContent = 'Subscribing...';
-      newsMsg.textContent = '';
-      fetch(NEWSLETTER_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ email: email, name: name || 'Newsletter Subscriber', subscription_source: 'website_footer' })
-      })
-        .then(function (res) {
-          return res.json().catch(function () { return {}; }).then(function (data) {
-            if (!res.ok || data.success === false || data.status === 'error') throw new Error(data.message || res.status);
-            newsMsg.textContent = data.already_subscribed ? 'You are already subscribed.' : 'Thank you for subscribing!';
-            newsForm.reset();
-          });
-        })
-        .catch(function (e) {
-          if (window.console) console.error('[Allenhouse newsletter] failed:', e);
-          newsMsg.textContent = 'Sorry, we could not subscribe you just now. Please try again later.';
-        })
-        .then(function () {
-          newsBtn.disabled = false;
-          newsBtn.textContent = 'Subscribe';
-        });
-    });
-  }
-
   /* ---------- Enquiry form ---------- */
   var form = document.getElementById('enquiry-form');
   if (!form) return;
