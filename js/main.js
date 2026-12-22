@@ -9,63 +9,6 @@
    */
   var FORM_ENDPOINT = '/api/submit';
 
-  var DESKTOP_NAV = window.matchMedia('(min-width: 1366px)');
-
-  /* ---------- Mobile navigation ---------- */
-  var toggle = document.querySelector('.nav-toggle');
-  var nav = document.getElementById('main-nav');
-
-  function setMenu(open) {
-    if (!toggle || !nav) return;
-    nav.classList.toggle('is-open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  }
-
-  if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      setMenu(!nav.classList.contains('is-open'));
-    });
-
-    // Close the panel after choosing a link (important for the #enquire anchor).
-    nav.addEventListener('click', function (e) {
-      if (e.target.closest('a') && !DESKTOP_NAV.matches) setMenu(false);
-    });
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
-        setMenu(false);
-        toggle.focus();
-      }
-    });
-
-    document.addEventListener('click', function (e) {
-      if (nav.classList.contains('is-open') && !e.target.closest('.site-header')) setMenu(false);
-    });
-
-    // Reset state when crossing into desktop layout.
-    var onChange = function () {
-      setMenu(false);
-      document.querySelectorAll('.nav-item.is-open').forEach(function (item) {
-        item.classList.remove('is-open');
-        var b = item.querySelector('.submenu-toggle');
-        if (b) b.setAttribute('aria-expanded', 'false');
-      });
-    };
-    if (DESKTOP_NAV.addEventListener) DESKTOP_NAV.addEventListener('change', onChange);
-    else if (DESKTOP_NAV.addListener) DESKTOP_NAV.addListener(onChange);
-  }
-
-  document.querySelectorAll('.submenu-toggle').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      if (DESKTOP_NAV.matches) return; // desktop opens on hover/focus; a click-toggle would stick open
-      var item = btn.closest('.nav-item');
-      var open = !item.classList.contains('is-open');
-      item.classList.toggle('is-open', open);
-      btn.setAttribute('aria-expanded', String(open));
-    });
-  });
-
   /* ---------- Enquiry form ---------- */
   var form = document.getElementById('enquiry-form');
   if (!form) return;
